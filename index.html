@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrong-Notebook Buddy — Learn from the mistake, not the answer</title>
+<style>
+  :root{--ink:#17202b;--muted:#667085;--paper:#fffaf0;--card:#fff;--accent:#6c4cf1;--accent2:#ffb020;--good:#12805c;--line:#e7dfcf}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 15% -10%,#ffe9b8,transparent),radial-gradient(800px 500px at 95% 0,#ddd2ff,transparent),var(--paper)}
+  header{max-width:1080px;margin:auto;padding:42px 22px 10px}
+  .eyebrow{font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-size:12px}
+  h1{font-size:clamp(36px,6vw,64px);line-height:.98;margin:10px 0} h1 em{color:var(--accent);font-style:normal}
+  .sub{font-size:18px;color:var(--muted);max-width:720px;line-height:1.55}
+  main{max-width:1080px;margin:auto;padding:22px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+  @media(max-width:820px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 45px rgba(60,45,10,.08)}
+  h2{margin:0 0 6px;font-size:22px}.hint{color:var(--muted);line-height:1.5;margin:0 0 16px}
+  label{font-weight:750;display:block;margin:14px 0 7px} textarea,input,select{width:100%;border:1.5px solid #d8d2c4;border-radius:13px;padding:12px 13px;font:inherit;background:#fffdf8}
+  textarea{min-height:86px;resize:vertical} button{border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer}
+  .primary{background:var(--accent);color:#fff}.primary:hover{background:#5738d8}.ghost{background:#f1ecff;color:var(--accent)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.samples{display:flex;gap:8px;flex-wrap:wrap}.samples button{background:#fff3d6;color:#7a5200;padding:9px 12px}
+  .step{display:none;margin-top:20px;border-top:1px dashed var(--line);padding-top:18px}.step.on{display:block}
+  .q{background:#f6f2ff;border-left:5px solid var(--accent);border-radius:12px;padding:13px 15px;margin:10px 0;line-height:1.5}
+  .reveal{background:#eaf8f1;border-left:5px solid var(--good);border-radius:12px;padding:15px;line-height:1.6}
+  .tag{display:inline-block;background:#ffe9b8;border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px}
+  .note{border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0;background:#fffdf8}.note p{margin:7px 0;color:var(--muted);line-height:1.45}
+  .empty{color:var(--muted);border:1.5px dashed #d8d2c4;border-radius:15px;padding:18px;text-align:center}
+  .stats{display:flex;gap:10px}.stat{flex:1;background:#fff7e2;border-radius:15px;padding:13px;text-align:center}.stat b{font-size:24px;display:block}
+  footer{max-width:1080px;margin:auto;padding:8px 22px 42px;color:var(--muted);line-height:1.6}
+  .small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">AI + Education · ForgeHacks</div>
+  <h1>Don't copy the answer.<br><em>Interrogate the mistake.</em></h1>
+  <p class="sub">Wrong-Notebook Buddy turns a wrong answer into three Socratic questions first. Only after you think again does it reveal the answer, name the error pattern, and save it to your notebook.</p>
+</header>
+<main>
+  <section class="card" aria-label="Practice">
+    <h2>1 · Bring one wrong question</h2>
+    <p class="hint">Try a sample, or paste your own. Nothing leaves this browser.</p>
+    <div class="samples" id="samples"></div>
+    <label for="problem">Problem</label>
+    <textarea id="problem" placeholder="e.g. A jacket costs $80 after a 20% discount. What was the original price?"></textarea>
+    <label for="wrong">My wrong answer</label>
+    <input id="wrong" placeholder="e.g. $96">
+    <label for="correct">Correct answer <span class="small">(optional for your own question; samples include it)</span></label>
+    <input id="correct" placeholder="e.g. $100">
+    <div class="row"><button class="primary" id="ask">Ask me three questions →</button></div>
+
+    <div class="step" id="questionsStep">
+      <h2>2 · Think before you peek</h2>
+      <div id="questions"></div>
+      <label for="retry">My second try</label>
+      <input id="retry" placeholder="Write your new answer or reasoning">
+      <div class="row"><button class="primary" id="revealBtn">Reveal &amp; diagnose</button></div>
+    </div>
+
+    <div class="step" id="revealStep">
+      <h2>3 · What actually went wrong?</h2>
+      <div class="reveal" id="revealBox"></div>
+      <label for="tag">Error pattern</label>
+      <select id="tag">
+        <option>Concept gap</option><option>Calculation slip</option><option>Misread the question</option>
+        <option>Wrong formula</option><option>Rushed / skipped a step</option>
+      </select>
+      <div class="row"><button class="primary" id="save">Save to my notebook</button><button class="ghost" id="again">New question</button></div>
+      <p class="small" id="savedMsg" role="status"></p>
+    </div>
+  </section>
+
+  <aside class="card" aria-label="Notebook">
+    <h2>My wrong-notebook</h2>
+    <p class="hint">Patterns beat single answers. Review what keeps tripping you.</p>
+    <div class="stats">
+      <div class="stat"><b id="count">0</b>saved</div>
+      <div class="stat"><b id="topTag">—</b>top pattern</div>
+    </div>
+    <div id="notes" style="margin-top:16px"></div>
+    <div class="row"><button class="ghost" id="clear">Clear notebook</button></div>
+  </aside>
+</main>
+<footer>Built for students who would rather understand one mistake than memorize ten answers. Demo mode uses guided Socratic templates and sample diagnoses on-device — no account, no API key, no student data uploaded.</footer>
+<script>
+const SAMPLES=[
+ {title:"Discount trap",problem:"A jacket costs $80 after a 20% discount. What was the original price?",wrong:"$96",correct:"$100",tag:"Concept gap",
+  qs:["If the original price were $96, what would 20% off actually give you?","Is $80 equal to 80% of the original price, or 120% of something?","Which operation undoes “multiply by 0.8” — adding 20%, or dividing by 0.8?"],
+  why:"$80 is 80% of the original price, so original = 80 ÷ 0.8 = $100. Adding 20% to the discounted price uses the wrong base."},
+ {title:"Fraction slip",problem:"Compute 1/2 + 1/3.",wrong:"2/5",correct:"5/6",tag:"Concept gap",
+  qs:["Can adding a positive number to 1/2 give an answer smaller than 1/2?","What size pieces do halves and thirds both split into evenly?","Rewrite both fractions with denominator 6 — what do you get?"],
+  why:"1/2 + 1/3 = 3/6 + 2/6 = 5/6. Numerators and denominators cannot simply be added separately."},
+ {title:"Speed mix-up",problem:"A cyclist rides 30 km in 2 hours, then 30 km in 3 hours. What is the average speed for the whole trip?",wrong:"12.5 km/h",correct:"12 km/h",tag:"Misread the question",
+  qs:["What is the total distance, and what is the total time?","Does average speed mean “average of the two speeds”, or total distance ÷ total time?","Why does the slower leg deserve more weight — how long did it last?"],
+  why:"Average speed = 60 km ÷ 5 h = 12 km/h. Averaging 15 and 10 km/h ignores that the slower leg took longer."}
+];
+let current=null;
+const $=id=>document.getElementById(id);
+const KEY="wrong-notebook-buddy-v1";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
+const store=n=>localStorage.setItem(KEY,JSON.stringify(n));
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+SAMPLES.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.title;b.onclick=()=>{current=s;$("problem").value=s.problem;$("wrong").value=s.wrong;$("correct").value=s.correct;$("tag").value=s.tag;$("questionsStep").classList.remove("on");$("revealStep").classList.remove("on")};$("samples").appendChild(b)});
+function genericQuestions(p,w){
+  const lower=p.toLowerCase();
+  if(/%|discount|percent/.test(lower)) return ["What quantity is the percentage taken of — is that the number you used?","If you plug your answer back into the problem, does it reproduce the given numbers?","Should you multiply, or divide to undo the percentage change?"];
+  if(/\//.test(p)) return ["Are the pieces the same size before you combine them?","Does your answer pass a sanity check — is it bigger or smaller than it should be?","What common unit or denominator makes both parts comparable?"];
+  if(/average|speed|per hour/.test(lower)) return ["What are the totals — not the separate rates?","Which part lasted longer or weighed more?","Does “average” here mean total ÷ total, rather than averaging the averages?"];
+  return ["What is the question really asking for, in your own words?","Which given number did your first attempt not use — or use twice?","If you substitute your answer back in, which condition breaks first?"];
+}
+$("ask").onclick=()=>{
+  const p=$("problem").value.trim(),w=$("wrong").value.trim();
+  if(!p||!w){alert("Add the problem and your wrong answer first.");return}
+  if(!current||current.problem!==p) current={problem:p,wrong:w,correct:$("correct").value.trim(),qs:genericQuestions(p,w),why:"Compare your second try with the correct answer, then name the pattern below — the pattern is what you review next time.",tag:"Concept gap"};
+  $("questions").innerHTML=current.qs.map((q,i)=>`<div class="q"><b>Q${i+1}.</b> ${esc(q)}</div>`).join("");
+  $("questionsStep").classList.add("on");$("revealStep").classList.remove("on");$("savedMsg").textContent="";
+  $("questionsStep").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+$("revealBtn").onclick=()=>{
+  const correct=$("correct").value.trim()||current.correct||"(add the correct answer above to compare)";
+  $("revealBox").innerHTML=`<div>Correct answer: <b>${esc(correct)}</b></div><p>${esc(current.why)}</p><span class="tag">${esc($("tag").value)}</span>`;
+  $("revealStep").classList.add("on");$("revealStep").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+$("save").onclick=()=>{
+  const notes=load();
+  notes.unshift({problem:$("problem").value.trim(),wrong:$("wrong").value.trim(),retry:$("retry").value.trim(),correct:$("correct").value.trim()||current.correct||"",tag:$("tag").value,at:new Date().toISOString()});
+  store(notes);render();$("savedMsg").textContent="Saved ✓ Review the pattern, not just the answer.";
+};
+$("again").onclick=()=>{current=null;["problem","wrong","correct","retry"].forEach(id=>$(id).value="");$("questionsStep").classList.remove("on");$("revealStep").classList.remove("on");window.scrollTo({top:0,behavior:"smooth"})};
+$("clear").onclick=()=>{if(confirm("Clear your saved notebook on this browser?")){store([]);render()}};
+function render(){
+  const notes=load();$("count").textContent=notes.length;
+  const counts={};notes.forEach(n=>counts[n.tag]=(counts[n.tag]||0)+1);
+  $("topTag").textContent=notes.length?Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0].split(" ")[0]:"—";
+  $("notes").innerHTML=notes.length?notes.map(n=>`<article class="note"><span class="tag">${esc(n.tag)}</span><p><b>${esc(n.problem)}</b></p><p>I said ${esc(n.wrong)}${n.retry?` → then ${esc(n.retry)}`:""} · Correct: <b>${esc(n.correct||"—")}</b></p></article>`).join(""):`<div class="empty">No mistakes saved yet.<br>Your first one is the most useful.</div>`;
+}
+render();
+</script>
+</body>
+</html>
