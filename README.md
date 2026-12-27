@@ -1,19 +1,22 @@
 # Wrong-Notebook Buddy
 
-A wrong answer is not a dead end; it is data. Wrong-Notebook Buddy turns the moment of being wrong into the lesson.
+Learn from the mistake, not the answer. A ForgeHacks December 2026 entry (AI + Education track).
 
-Students enter a problem and their wrong answer. The app asks three guided Socratic questions before revealing anything, then diagnoses the error pattern (concept gap, calculation slip, misreading, wrong formula, rushing) and saves it to a local notebook that surfaces the student's most frequent pattern.
+## Try it
+- Demo: https://gchcudxyx-web.github.io/wrong-notebook-buddy/
+- No login needed. No account, no API key.
+- Try this sample: "A jacket costs $80 after a 20% discount. What was the original price?" Wrong answer: $96. Correct: $100.
 
-## Run it
+## What it does
+Students enter a problem and their wrong answer. Wrong-Notebook Buddy asks three guided Socratic questions before revealing anything, then diagnoses the error pattern (concept gap, calculation slip, misreading, wrong formula, rushing) and saves it to a local notebook that surfaces the student's most frequent pattern.
 
-Open `index.html` in any browser. No build step, no account, no API key. Notebook data stays in the browser's localStorage; no student data leaves the device.
+## How to run
+Open `index.html` in any browser, or use the demo link above. No build step, no account, no API key. All data stays in browser localStorage; no student data leaves the device.
 
-## How it was built
+## How it was built — and why
+A single self-contained HTML/CSS/JS page: sample problems with hand-written Socratic prompts, rule-based question templates for custom problems (percentages, fractions, averages), and localStorage for the notebook. Demo prompts are guided templates, not a live model call — stated honestly in the submission.
 
-A single self-contained HTML/CSS/JS page: sample problems with hand-written Socratic prompts, rule-based question templates for custom problems (percentages, fractions, averages), and localStorage for the notebook. Demo prompts are guided templates, not a live model call.
+That restraint is deliberate: zero accounts, no student data leaves the device, and it runs offline in a classroom. Privacy and reachability first; a server-side model comes next, with keys never in the browser.
 
 ## What's next
-
 Photo/OCR input, a server-side model for open-ended subjects (keys never in the browser), spaced review of saved patterns, and a teacher view of class-wide error patterns.
-
-Built for ForgeHacks (AI + Education track).
