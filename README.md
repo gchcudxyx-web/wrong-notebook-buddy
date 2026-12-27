@@ -2,6 +2,8 @@
 
 Learn from the mistake, not the answer. A ForgeHacks December 2026 entry (AI + Education track).
 
+![Screenshot of Wrong-Notebook Buddy main interface with the discount sample problem, wrong answer $96 and correct answer $100](screenshot.png)
+
 ## Try it
 - Demo: https://gchcudxyx-web.github.io/wrong-notebook-buddy/
 - No login needed. No account, no API key.
